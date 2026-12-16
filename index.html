@@ -362,6 +362,13 @@ table.summary td.full-col{background:var(--good-bg);}
 
   document.getElementById('submit-btn').addEventListener('click', submitResponse);
 
+  // Render the default UI immediately with empty/local state, so names and the
+  // status card show up right away instead of waiting on the network round-trip.
+  renderAll();
+  if (currentUser) {
+    document.getElementById('day-section').style.display = 'block';
+  }
+
   async function init(){
     var { data, error } = await supabase.from(TABLE).select('*');
     if (error) {
