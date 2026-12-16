@@ -190,7 +190,7 @@ table.summary td.full-col{background:var(--good-bg);}
     NAMES.forEach(function(name){
       var locked = !!state.locked[name];
       var chip = document.createElement('div');
-      chip.className = 'name-chip' + (name === currentUser ? ' active' : '') + (state.responded[name] ? '' : ' pending') + (locked ? ' locked-chip' : '');
+      chip.className = 'name-chip' + (name === currentUser ? ' active' : '') + (locked ? '' : ' pending') + (locked ? ' locked-chip' : '');
       var dot = document.createElement('span'); dot.className = 'dot';
       chip.appendChild(dot);
       chip.appendChild(document.createTextNode(name));
@@ -202,10 +202,8 @@ table.summary td.full-col{background:var(--good-bg);}
   function selectName(name){
     currentUser = name;
     try { localStorage.setItem('dinner-check-name', name); } catch(e) {}
-    if (!state.responded[name]) {
-      state.responded[name] = true;
-      scheduleSave(name);
-    }
+    // Selecting a name is just switching the view — it must NOT count as a
+    // submitted response. Only submitResponse() (the confirm button) does that.
     renderAll();
     document.getElementById('day-section').style.display = 'block';
   }
@@ -263,12 +261,14 @@ table.summary td.full-col{background:var(--good-bg);}
   }
 
   function saveName(name){
+    // "responded" is kept in sync with "locked" — only a confirmed submission counts.
     supabase.from(TABLE).update({
       off_dates: state.responses[name] || [],
-      responded: !!state.responded[name],
+      responded: !!state.locked[name],
       locked: !!state.locked[name]
     }).eq('name', name).then(function(res){
       if (res.error) {
+        console.error('dinner-vote save failed', res.error);
         setStatus('저장에 실패했어요. 다시 시도해주세요.', 'bad');
       } else {
         setStatus('');
@@ -277,14 +277,14 @@ table.summary td.full-col{background:var(--good-bg);}
   }
 
   function renderSummary(){
-    var respondedCount = NAMES.filter(function(n){ return state.responded[n]; }).length;
+    var respondedCount = NAMES.filter(function(n){ return state.locked[n]; }).length;
     document.getElementById('progress-badge').textContent = '응답 ' + respondedCount + '/' + NAMES.length + '명';
     var isComplete = respondedCount === NAMES.length;
 
     var counts = DATES.map(function(day){
       var c = 0;
       NAMES.forEach(function(name){
-        if (state.responded[name] && (state.responses[name] || []).indexOf(day.iso) === -1) c++;
+        if (state.locked[name] && (state.responses[name] || []).indexOf(day.iso) === -1) c++;
       });
       return c;
     });
@@ -303,7 +303,7 @@ table.summary td.full-col{background:var(--good-bg);}
       html += '<tr><td class="name-cell">' + escapeHtml(name) + '</td>';
       DATES.forEach(function(day, i){
         var full = isComplete && counts[i] === NAMES.length;
-        if (!state.responded[name]) {
+        if (!state.locked[name]) {
           html += '<td class="pending' + (full ? ' full-col' : '') + '">·</td>';
         } else {
           var off = (state.responses[name] || []).indexOf(day.iso) !== -1;
