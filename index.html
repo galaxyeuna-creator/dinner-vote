@@ -157,8 +157,6 @@ table.summary td.full-col{background:var(--good-bg);}
   var currentUser = null;
   try { var saved = localStorage.getItem('dinner-check-name'); if (saved && NAMES.indexOf(saved) !== -1) currentUser = saved; } catch(e) {}
 
-  var saveTimers = {};
-
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, function(c){
       return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
@@ -231,7 +229,7 @@ table.summary td.full-col{background:var(--good-bg);}
       btn.textContent = '제출 완료 (수정 불가)';
       btn.disabled = true;
     } else {
-      btn.textContent = '제출하고 확정하기';
+      btn.textContent = '제출하기';
       btn.disabled = false;
     }
   }
@@ -239,8 +237,10 @@ table.summary td.full-col{background:var(--good-bg);}
   function submitResponse(){
     if (!currentUser || state.locked[currentUser]) return;
     state.locked[currentUser] = true;
-    state.responded[currentUser] = true;
-    scheduleSave(currentUser);
+    setStatus('제출 중…');
+    // Only the confirm button writes to the database — toggling dates beforehand
+    // is local-only, so nothing is saved (and no "저장 중" flicker) until this click.
+    submitName(currentUser);
     renderAll();
   }
 
@@ -251,25 +251,19 @@ table.summary td.full-col{background:var(--good-bg);}
     if (idx === -1) list.push(iso); else list.splice(idx, 1);
     renderDayGrid();
     renderSummary();
-    scheduleSave(currentUser);
   }
 
-  function scheduleSave(name){
-    setStatus('저장 중…');
-    if (saveTimers[name]) clearTimeout(saveTimers[name]);
-    saveTimers[name] = setTimeout(function(){ saveName(name); }, 500);
-  }
-
-  function saveName(name){
-    // "responded" is kept in sync with "locked" — only a confirmed submission counts.
+  function submitName(name){
     supabase.from(TABLE).update({
       off_dates: state.responses[name] || [],
-      responded: !!state.locked[name],
-      locked: !!state.locked[name]
+      responded: true,
+      locked: true
     }).eq('name', name).then(function(res){
       if (res.error) {
-        console.error('dinner-vote save failed', res.error);
-        setStatus('저장에 실패했어요. 다시 시도해주세요.', 'bad');
+        console.error('dinner-vote submit failed', res.error);
+        state.locked[name] = false;
+        setStatus('제출에 실패했어요. 다시 시도해주세요.', 'bad');
+        renderAll();
       } else {
         setStatus('');
       }
