@@ -139,12 +139,44 @@ export function HeaderVoting() {
 
   if (state.status === "voted") {
     const restaurant = getRestaurant(state.choiceId);
+    const total = totalVotes(counts);
+    const results = [...RESTAURANTS]
+      .map((r) => ({ ...r, count: counts[r.id] ?? 0 }))
+      .sort((a, b) => b.count - a.count);
+
     return (
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-sm">
-        <span className="font-medium text-[var(--brand)]">투표 완료</span>
-        <span>
-          {restaurant.name}에 투표했어요. 총 {totalVotes(counts)}명이 투표했습니다.
-        </span>
+      <div className="flex flex-col gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium text-[var(--brand)]">투표 완료</span>
+          <span>
+            {restaurant.name}에 투표했어요. 총 {total}명이 투표했습니다.
+          </span>
+        </div>
+        <div className="flex flex-col gap-2">
+          {results.map((r) => {
+            const pct = total > 0 ? Math.round((r.count / total) * 100) : 0;
+            const isMine = r.id === state.choiceId;
+            return (
+              <div key={r.id} className="flex flex-col gap-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className={isMine ? "font-medium text-[var(--brand)]" : ""}>
+                    {r.name}
+                    {isMine && " (내 투표)"}
+                  </span>
+                  <span className="text-[var(--muted)]">
+                    {r.count}표 ({pct}%)
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--border)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--brand)]"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     );
   }

@@ -161,7 +161,7 @@ export function VenueMap({ selectedId, onSelect, reservedBottomPx = 0 }: VenueMa
   }, [reservedBottomPx, isReady]);
 
   return (
-    <div className="relative h-full min-h-[320px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+    <div className="relative isolate h-full min-h-[320px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       <div ref={containerRef} className="h-full w-full" />
       {loadError && (
         <div className="absolute inset-0 flex items-center justify-center bg-[var(--surface)] p-4 text-center text-sm text-[var(--muted)]">
