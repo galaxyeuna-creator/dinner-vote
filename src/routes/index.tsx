@@ -68,8 +68,12 @@ function HomePage() {
             ref={panelRef}
             className="absolute inset-x-0 bottom-0 flex flex-col gap-1 rounded-t-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)]"
           >
-            <span className="text-xs font-medium text-[var(--muted)]">{selected.category}</span>
-            <h2 className="text-lg font-semibold">{selected.name}</h2>
+            <h2 className="text-lg font-semibold">
+              {selected.name}
+              <span className="ml-1 text-sm font-normal text-[var(--muted)]">
+                ({selected.category})
+              </span>
+            </h2>
             <p className="text-sm text-[var(--muted)]">{selected.address}</p>
             <p className="text-sm">
               출발지에서 도보 약 {route.minutes}분 ({route.distance}m)
