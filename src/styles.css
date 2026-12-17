@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans);
+}
+
+:root {
+  color-scheme: light;
+
+  /* 시맨틱 색 토큰 — 컴포넌트에서 직접 색을 쓰지 않고 이 토큰만 사용합니다. */
+  --background: #f6f5f2;
+  --foreground: #1f2421;
+  --surface: #ffffff;
+  --surface-hover: #f0efe9;
+  --muted: #6b7268;
+  --border: #e4e2da;
+  --ring: #2f6b4f;
+
+  --brand: #2f6b4f;
+  --brand-hover: #27593f;
+  --brand-foreground: #ffffff;
+
+  --accent-gold: #b8903f;
+
+  --success: #2f6b4f;
+  --danger: #b23b3b;
+
+  /* 지도/카드용 그라데이션, 그림자 */
+  --gradient-hero: linear-gradient(135deg, #2f6b4f 0%, #1f4d37 100%);
+  --shadow-card: 0 1px 2px rgba(31, 36, 33, 0.06), 0 8px 24px rgba(31, 36, 33, 0.08);
+  --shadow-pin: 0 2px 6px rgba(31, 36, 33, 0.35);
+
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* 카카오맵 숫자 핀 */
+.map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: var(--brand);
+  color: var(--brand-foreground);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--shadow-pin);
+  border: 2px solid var(--surface);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.map-pin[data-active="true"] {
+  background: var(--accent-gold);
+  transform: scale(1.15);
+}
+
+.map-pin-origin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--danger);
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow-pin);
+}
