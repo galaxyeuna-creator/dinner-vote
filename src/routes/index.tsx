@@ -5,6 +5,15 @@ import { HeaderVoting } from "@/components/HeaderVoting";
 import { VenueMap } from "@/components/VenueMap";
 import { getRestaurant, type ChoiceId } from "@/lib/restaurants";
 import { ROUTES } from "@/lib/routes";
+import { BUS_TYPE_LABEL, TRANSIT_ROUTES, type BusType } from "@/lib/transit";
+
+const BUS_TYPE_COLOR_CLASS: Record<BusType, string> = {
+  trunk: "bg-[var(--bus-trunk)] text-[var(--bus-trunk-foreground)]",
+  branch: "bg-[var(--bus-branch)] text-[var(--bus-branch-foreground)]",
+  village: "bg-[var(--bus-village)] text-[var(--bus-village-foreground)]",
+  express: "bg-[var(--bus-express)] text-[var(--bus-express-foreground)]",
+  circular: "bg-[var(--bus-circular)] text-[var(--bus-circular-foreground)]",
+};
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -33,6 +42,7 @@ function HomePage() {
 
   const selected = selectedId ? getRestaurant(selectedId) : null;
   const route = selectedId ? ROUTES[selectedId] : null;
+  const transit = selectedId ? TRANSIT_ROUTES[selectedId] : null;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-4 p-4">
@@ -64,6 +74,30 @@ function HomePage() {
             <p className="text-sm">
               출발지에서 도보 약 {route.minutes}분 ({route.distance}m)
             </p>
+            {transit && (
+              <div className="flex flex-col gap-1 border-t border-[var(--border)] pt-2 text-sm">
+                <p className="text-[var(--muted)]">
+                  버스로는 약 {transit.totalMinutes}분 (도보 {transit.walkMinutes}분 포함,{" "}
+                  {transit.fare})
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {transit.buses.map((bus) => (
+                    <span
+                      key={bus.number}
+                      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold ${BUS_TYPE_COLOR_CLASS[bus.type]}`}
+                    >
+                      <span className="rounded-sm bg-black/15 px-1 text-[10px] font-medium">
+                        {BUS_TYPE_LABEL[bus.type]}
+                      </span>
+                      {bus.number}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-xs text-[var(--muted)]">
+                  {transit.boardStop} → {transit.alightStop}
+                </p>
+              </div>
+            )}
             <a
               href={selected.naverMapUrl}
               target="_blank"

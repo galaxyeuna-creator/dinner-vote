@@ -33,6 +33,18 @@
   --success: #2f6b4f;
   --danger: #b23b3b;
 
+  /* 버스 종류별 색상 (서울 버스 색상 체계) — 뱃지 배경/글자색 */
+  --bus-trunk: #1a73e8; /* 간선버스: 파랑 */
+  --bus-trunk-foreground: #ffffff;
+  --bus-branch: #2e8b3d; /* 지선버스: 초록 */
+  --bus-branch-foreground: #ffffff;
+  --bus-village: #00897b; /* 마을버스: 민트 */
+  --bus-village-foreground: #ffffff;
+  --bus-express: #c0392b; /* 광역버스: 빨강 */
+  --bus-express-foreground: #ffffff;
+  --bus-circular: #d4a017; /* 순환버스: 노랑 */
+  --bus-circular-foreground: #1f2421;
+
   /* 지도/카드용 그라데이션, 그림자 */
   --gradient-hero: linear-gradient(135deg, #2f6b4f 0%, #1f4d37 100%);
   --shadow-card: 0 1px 2px rgba(31, 36, 33, 0.06), 0 8px 24px rgba(31, 36, 33, 0.08);
